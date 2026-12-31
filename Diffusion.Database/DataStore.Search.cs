@@ -41,6 +41,37 @@ namespace Diffusion.Database
             };
         }
 
+        private Sorting(string expression)
+        {
+            SortBy = expression;
+            SortDirection = "ASC";
+        }
+
+        /// <summary>
+        /// A random order that is the same every time for the same seed.
+        /// </summary>
+        /// <remarks>
+        /// RANDOM() is evaluated afresh by every query, so pages overlap and any reload reshuffles.
+        /// This scatters the image ids instead, which keeps pages consistent with each other and
+        /// lets an image added later take a place without disturbing the order of the rest.
+        /// Cubing is what makes it look shuffled: a multiplier alone leaves the same step between
+        /// neighbours throughout. Every intermediate value stays below 2^62, so SQLite never falls
+        /// back to floating point.
+        /// </remarks>
+        public static Sorting Shuffled(int seed)
+        {
+            const int prime = int.MaxValue;
+
+            var random = new Random(seed);
+            var multiplier = random.Next(1, prime);
+            var offset = random.Next(prime);
+
+            var x = $"((main.Id * {multiplier} + {offset}) % {prime})";
+
+            // Cubing can land up to three ids on one value, so the id settles ties
+            return new Sorting($"({x} * {x} % {prime}) * {x} % {prime}, main.Id");
+        }
+
         public void Deconstruct(out string sortBy, out string sortDir)
         {
             sortBy = SortBy;

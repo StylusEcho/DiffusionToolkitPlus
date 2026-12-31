@@ -63,7 +63,7 @@ namespace Diffusion.Toolkit
         {
             var title = GetLocalizedText("Review.Caption");
 
-            if (string.Equals(_search.Model.SortBy, RandomSort))
+            if (_search.IsRandomView || string.Equals(_search.Model.SortBy, RandomSort))
             {
                 await _messagePopupManager.Show(GetLocalizedText("Review.RandomSort.Message"), title, PopupButtons.OK);
                 return;

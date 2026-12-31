@@ -37,6 +37,7 @@
         <KeyBinding Modifiers="Control" Key="D2" Command="{Binding GotoUrl}" CommandParameter="search/#images"></KeyBinding>
         <KeyBinding Modifiers="Control" Key="D3" Command="{Binding GotoUrl}" CommandParameter="search/#favorites"></KeyBinding>
         <KeyBinding Modifiers="Control" Key="D4" Command="{Binding GotoUrl}" CommandParameter="search/#deleted"></KeyBinding>
+        <KeyBinding Modifiers="Control" Key="D5" Command="{Binding GotoUrl}" CommandParameter="search/#random"></KeyBinding>
         <KeyBinding Modifiers="Control" Key="R" Command="{Binding Rescan}"></KeyBinding>
         <KeyBinding Modifiers="Control+Shift" Key="A" Command="{Binding ToggleActualSize}"></KeyBinding>
         <KeyBinding Modifiers="Control+Shift" Key="P" Command="{Binding TogglePreview}"></KeyBinding>
@@ -510,6 +511,19 @@
                                 Style="{StaticResource BorderlessToolbarButton}" Command="{Binding GotoUrl}" CommandParameter="search/#favorites">
                             <fa:ImageAwesome ToolTip="Favorites (Ctrl+3)" Icon="HeartOutline" Width="16" Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" HorizontalAlignment="Center">
                             </fa:ImageAwesome>
+                        </Button>
+                        <Button Margin="0,5,0,10" Height="16" Width="24" ToolTip="Random (Ctrl+5)"
+                                behaviors:DTBehaviors.IsSelected="{Binding ActiveView, Converter={StaticResource StringMatchConverter}, ConverterParameter=Random}"
+                                Style="{StaticResource BorderlessToolbarButton}" Command="{Binding GotoUrl}" CommandParameter="search/#random">
+                            <!-- Drawn, because FontAwesome 4.x has no dice -->
+                            <Viewbox Width="16" Height="16">
+                                <Canvas Width="24" Height="24">
+                                    <Path Data="M6,2 H18 A4,4 0 0 1 22,6 V18 A4,4 0 0 1 18,22 H6 A4,4 0 0 1 2,18 V6 A4,4 0 0 1 6,2 Z"
+                                          Stroke="{DynamicResource ForegroundBrush}" StrokeThickness="2"/>
+                                    <Path Data="M5.5,7.5 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0 Z M14.5,7.5 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0 Z M10,12 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0 Z M5.5,16.5 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0 Z M14.5,16.5 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0 Z"
+                                          Fill="{DynamicResource ForegroundBrush}"/>
+                                </Canvas>
+                            </Viewbox>
                         </Button>
                         <Button Margin="0,5,0,10" Height="16" Width="24" 
                                 behaviors:DTBehaviors.IsSelected="{Binding ActiveView, Converter={StaticResource StringMatchConverter}, ConverterParameter=For Deletion}"

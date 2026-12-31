@@ -109,6 +109,12 @@ namespace Diffusion.Toolkit.Pages
 
         private ModeSettings _currentModeSettings;
 
+        /// <summary>
+        /// The order the Random view is in. Only a manual refresh changes it, so paging, background
+        /// refreshes and leaving the view and coming back all keep the same shuffle.
+        /// </summary>
+        private int _shuffleSeed = Random.Shared.Next();
+
         private ICollection<Model>? _modelLookup;
 
         /// <summary>
@@ -405,6 +411,7 @@ namespace Diffusion.Toolkit.Pages
                     { "folders", new ModeSettings() { Key = "folders", Name = GetLocalizedText("Search.Folders"), ViewMode = ViewMode.Folder  } },
                     // { "albums", new ModeSettings() { Name = GetLocalizedText("Search.Albums"), ViewMode = ViewMode.Album } },
                     { "favorites", new ModeSettings() { Key = "favorites", Name = GetLocalizedText("Search.Favorites"), ViewMode = ViewMode.Search } },
+                    { "random", new ModeSettings() { Key = "random", Name = GetLocalizedText("Search.SortBy.Random"), ViewMode = ViewMode.Search } },
                     { "deleted", new ModeSettings() { Key = "deleted", Name = GetLocalizedText("Search.ForDeletion"), ViewMode = ViewMode.Search } },
                 };
             }
@@ -640,13 +647,33 @@ namespace Diffusion.Toolkit.Pages
             GetRandomHint();
         }
 
+        /// <summary>
+        /// True in the Random view, which is always shuffled whatever sort order the others use.
+        /// </summary>
+        public bool IsRandomView => _currentModeSettings.Key == "random";
+
+        /// <summary>
+        /// A refresh the user asked for, which is what reshuffles the Random view. Background
+        /// refreshes go through SearchService.RefreshResults and leave the order alone.
+        /// </summary>
         public void Refresh()
         {
             if (ServiceLocator.MainModel.IsLoadingLibrary) return;
 
+            if (IsRandomView)
+            {
+                _shuffleSeed = Random.Shared.Next();
+            }
+
             if (Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.RightCtrl))
             {
                 SearchImages(null);
+            }
+            else if (IsRandomView && _model.Pages > 0)
+            {
+                // Everything has moved, so there is no place to keep - start the new shuffle
+                // from the top
+                ThumbnailListView.GoFirstPage(null);
             }
             else
             {
@@ -1704,7 +1731,9 @@ namespace Diffusion.Toolkit.Pages
                 Offset = ServiceLocator.Settings.PageSize * (_model.Page - 1)
             };
 
-            Sorting = new Sorting(_model.SortBy, _model.SortDirection);
+            Sorting = IsRandomView
+                ? Sorting.Shuffled(_shuffleSeed)
+                : new Sorting(_model.SortBy, _model.SortDirection);
 
             IEnumerable<ImageView> matches = Enumerable.Empty<ImageView>();
 

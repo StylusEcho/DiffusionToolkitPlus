@@ -33,7 +33,7 @@ public class RemoteControlActions
     /// </summary>
     private static readonly HashSet<string> ChangesTheResultSet = new(StringComparer.OrdinalIgnoreCase)
     {
-        "view.folders", "view.images", "view.favorites", "view.deleted",
+        "view.folders", "view.images", "view.favorites", "view.random", "view.deleted",
         "quickalbum.open", "filter.type", "filter.clear"
     };
 
@@ -55,6 +55,7 @@ public class RemoteControlActions
             ["view.folders"] = _ => Execute(Main?.GotoUrl, "search/#folders"),
             ["view.images"] = _ => Execute(Main?.GotoUrl, "search/#images"),
             ["view.favorites"] = _ => Execute(Main?.GotoUrl, "search/#favorites"),
+            ["view.random"] = _ => Execute(Main?.GotoUrl, "search/#random"),
             ["view.deleted"] = _ => GoToBin(),
 
             ["quickalbum.toggle"] = _ => Execute(Main?.ToggleQuickAlbumCommand),

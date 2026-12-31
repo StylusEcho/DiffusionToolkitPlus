@@ -81,7 +81,7 @@
   "Review.Resumed.Message": "Resumed on page {page}.",
   "Review.Locked.Message": "The view is locked while reviewing. Exit review to change it.",
   "Review.Discard.Message": "Are you sure you want to discard the review in progress?",
-  "Review.RandomSort.Message": "Review cannot be started while sorting randomly, because the pages would be different every time. Choose another sort order first.",
+  "Review.RandomSort.Message": "Review cannot be started while sorting randomly, because the pages would be different every time. Choose another view or sort order first.",
   "Review.Buttons.Start.ToolTip": "Start review",
   "Review.Buttons.Exit.ToolTip": "Exit review",
   "Review.Buttons.Resume.ToolTip": "Resume review",

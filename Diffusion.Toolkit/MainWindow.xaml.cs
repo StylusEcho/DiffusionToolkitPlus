@@ -334,14 +334,7 @@ namespace Diffusion.Toolkit
             // from collections that are still empty
             if (_model.IsLoadingLibrary) return;
 
-            if (Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.RightCtrl))
-            {
-                _search.SearchImages(null);
-            }
-            else
-            {
-                _search.ReloadMatches(null);
-            }
+            _search.Refresh();
 
             _ = ServiceLocator.FolderService.LoadFolders();
         }
@@ -874,6 +867,7 @@ namespace Diffusion.Toolkit
                     "search" when args.TargetUri.Fragment != null => args.TargetUri.Fragment.ToLower() switch
                     {
                         "favorites" => "Favorites",
+                        "random" => "Random",
                         "deleted" => "For Deletion",
                         "images" => "Diffusions",
                         "folders" => "Folders",

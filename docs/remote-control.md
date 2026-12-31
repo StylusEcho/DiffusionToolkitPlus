@@ -59,7 +59,7 @@ still correct:
 A burst of changes during a page load is debounced into one message.
 
 `view` is the section showing, as the same short name the view commands use — `images`, `folders`,
-`favorites`, `deleted` — or absent when it is something else. `hasPopup` says a dialogue is waiting
+`favorites`, `random`, `deleted` — or absent when it is something else. `hasPopup` says a dialogue is waiting
 to be answered, which changes what `view.deleted` does — see below.
 
 The block from `hasSelection` down describes **the currently selected image**, so a controller can
@@ -93,7 +93,7 @@ Unavailable files are skipped with a toast rather than failing the whole call.
 
 | Action | Value | |
 |---|---|---|
-| `view.folders` / `view.images` / `view.favorites` | | Switch library section |
+| `view.folders` / `view.images` / `view.favorites` / `view.random` | | Switch library section |
 | `view.deleted` | | Go to the bin; see below |
 | `quickalbum.open` | | Open the quick album as a view |
 | `filter.type` | `"Image"` or `"Video"` | Toggle that media type in the filter |
@@ -122,7 +122,7 @@ tells a controller which press it is about to send.
 | `info.toggle` | Show/hide the info overlay (full screen viewer only) |
 | `zoom.fit` / `zoom.actual` | Fit to preview / actual size |
 | `autoadvance.toggle` | Auto-advance after marking |
-| `refresh` | Re-run the current search |
+| `refresh` | Re-run the current search; reshuffles the random view |
 | `explorer.show` | Show the current image in Explorer |
 
 `info.toggle` has no state in the pushed payload — it lives per-image rather than globally — so a
