@@ -240,6 +240,27 @@ namespace Diffusion.Database
             return countSize[0];
         }
         
+        /// <summary>
+        /// Where an image comes in the results, counting from 1, or 0 if it is not among them.
+        /// </summary>
+        public int GetPosition(QueryOptions options, Sorting sorting, int imageId)
+        {
+            var db = OpenReadonlyConnection();
+
+            var q = QueryCombiner.ParseEx(options);
+
+            var whereClause = QueryCombiner.GetInitialWhereClause("main", options);
+
+            var join = $"INNER JOIN ({q.Query}) sub ON main.Id = sub.Id";
+
+            var where = whereClause.Length > 0 ? $"WHERE {whereClause}" : "";
+
+            var (sortField, sortDir) = sorting;
+
+            return db.ExecuteScalar<int>($"SELECT Position FROM (SELECT main.Id AS Id, ROW_NUMBER() OVER (ORDER BY {sortField} {sortDir}) AS Position FROM Image main {join} {where}) WHERE Id = ?",
+                q.Bindings.Concat(new object[] { imageId }).ToArray());
+        }
+
         public Image GetImage(int id)
         {
             var db = OpenReadonlyConnection();

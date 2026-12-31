@@ -119,7 +119,27 @@
                             </Grid>
                         </Border>
                         <StackPanel Margin="5,10,0,0"  Grid.Column="2" Orientation="Horizontal">
-                            <fa:ImageAwesome Margin="0,0,0,0" Icon="Refresh" Foreground="{DynamicResource ForegroundBrush}" Width="12" ToolTip="{lex:Loc QueryBar.Refresh.ToolTip}" MouseDown="QueryRefresh_OnMouseDown">
+                            <fa:ImageAwesome Margin="0,0,0,0" Icon="Filter"
+                                             Width="12" ToolTip="{lex:Loc QueryBar.Filter.ToolTip}"
+                                             MouseDown="QueryFilter_OnMouseDown">
+                                <fa:ImageAwesome.Style>
+                                    <Style TargetType="fa:ImageAwesome">
+                                        <Setter Property="Opacity" Value="0.2"></Setter>
+                                        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"></Setter>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasFilter}" Value="True">
+                                                <Setter Property="Foreground" Value="LawnGreen"></Setter>
+                                                <Setter Property="Opacity" Value="1"></Setter>
+                                            </DataTrigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"></Setter>
+                                                <Setter Property="Opacity" Value="1"></Setter>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </fa:ImageAwesome.Style>
+                            </fa:ImageAwesome>
+                            <fa:ImageAwesome Margin="10,0,0,0" Icon="Refresh" Foreground="{DynamicResource ForegroundBrush}" Width="12" ToolTip="{lex:Loc QueryBar.Refresh.ToolTip}" MouseDown="QueryRefresh_OnMouseDown">
                                 <fa:ImageAwesome.Style>
                                     <Style TargetType="fa:ImageAwesome">
                                         <Setter Property="Opacity" Value="0.2"></Setter>
@@ -137,26 +157,6 @@
                                         <Setter Property="Opacity" Value="0.2"></Setter>
                                         <Style.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Opacity" Value="1"></Setter>
-                                            </Trigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </fa:ImageAwesome.Style>
-                            </fa:ImageAwesome>
-                            <fa:ImageAwesome Margin="10,0,0,0" Icon="Filter"
-                                             Width="12" ToolTip="{lex:Loc QueryBar.Filter.ToolTip}"
-                                             MouseDown="QueryFilter_OnMouseDown">
-                                <fa:ImageAwesome.Style>
-                                    <Style TargetType="fa:ImageAwesome">
-                                        <Setter Property="Opacity" Value="0.2"></Setter>
-                                        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"></Setter>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding HasFilter}" Value="True">
-                                                <Setter Property="Foreground" Value="LawnGreen"></Setter>
-                                                <Setter Property="Opacity" Value="1"></Setter>
-                                            </DataTrigger>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"></Setter>
                                                 <Setter Property="Opacity" Value="1"></Setter>
                                             </Trigger>
                                         </Style.Triggers>
@@ -237,19 +237,7 @@
                             </Grid>
                         </Border>
                         <StackPanel Margin="5,10,0,0"  Grid.Column="2" Orientation="Horizontal">
-                            <fa:ImageAwesome Margin="0,0,0,0" Icon="Refresh" Foreground="{DynamicResource ForegroundBrush}" Width="12" ToolTip="{lex:Loc QueryBar.Refresh.ToolTip}" MouseDown="QueryRefresh_OnMouseDown">
-                                <fa:ImageAwesome.Style>
-                                    <Style TargetType="fa:ImageAwesome">
-                                        <Setter Property="Opacity" Value="0.2"></Setter>
-                                        <Style.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Opacity" Value="1"></Setter>
-                                            </Trigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </fa:ImageAwesome.Style>
-                            </fa:ImageAwesome>
-                            <fa:ImageAwesome Margin="10,0,0,0" Icon="Filter"
+                            <fa:ImageAwesome Margin="0,0,0,0" Icon="Filter"
                                              Width="12" ToolTip="{lex:Loc QueryBar.Filter.ToolTip}"
                                              MouseDown="QueryFilter_OnMouseDown">
                                 <fa:ImageAwesome.Style>
@@ -263,6 +251,18 @@
                                             </DataTrigger>
                                             <Trigger Property="IsMouseOver" Value="True">
                                                 <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"></Setter>
+                                                <Setter Property="Opacity" Value="1"></Setter>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </fa:ImageAwesome.Style>
+                            </fa:ImageAwesome>
+                            <fa:ImageAwesome Margin="10,0,0,0" Icon="Refresh" Foreground="{DynamicResource ForegroundBrush}" Width="12" ToolTip="{lex:Loc QueryBar.Refresh.ToolTip}" MouseDown="QueryRefresh_OnMouseDown">
+                                <fa:ImageAwesome.Style>
+                                    <Style TargetType="fa:ImageAwesome">
+                                        <Setter Property="Opacity" Value="0.2"></Setter>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
                                                 <Setter Property="Opacity" Value="1"></Setter>
                                             </Trigger>
                                         </Style.Triggers>

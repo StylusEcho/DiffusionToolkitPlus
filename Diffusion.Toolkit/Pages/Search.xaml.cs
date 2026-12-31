@@ -115,6 +115,17 @@ namespace Diffusion.Toolkit.Pages
         /// </summary>
         private int _shuffleSeed = Random.Shared.Next();
 
+        /// <summary>
+        /// Where the Random view was left, to go back to on returning to it.
+        /// </summary>
+        private (int Page, int ImageId)? _randomPosition;
+
+        /// <summary>
+        /// The view whose results are on screen, which lags behind the current one while a search
+        /// is running.
+        /// </summary>
+        private string? _loadedMode;
+
         private ICollection<Model>? _modelLookup;
 
         /// <summary>
@@ -215,6 +226,12 @@ namespace Diffusion.Toolkit.Pages
                 if (ServiceLocator.MainModel.IsReviewing && review != null)
                 {
                     ApplyReview(review);
+                    return;
+                }
+
+                if (IsRandomView && _randomPosition is { } position)
+                {
+                    SearchImages(null, true, position.Page, position.ImageId);
                     return;
                 }
 
@@ -1016,6 +1033,17 @@ namespace Diffusion.Toolkit.Pages
 
                     (count, size) = ServiceLocator.DataStore.CountAndFileSizeEx(QueryOptions);
 
+                    // Images added since shift the pages along, so go to where the image is now
+                    // rather than where it was. The page given is the fallback if it has gone.
+                    if (selectImageId > 0 && IsRandomView)
+                    {
+                        var position = ServiceLocator.DataStore.GetPosition(QueryOptions, GetSorting(), selectImageId);
+
+                        if (position > 0)
+                        {
+                            startPage = (position - 1) / ServiceLocator.Settings.PageSize + 1;
+                        }
+                    }
 
 
                     Dispatcher.Invoke(() =>
@@ -1594,7 +1622,13 @@ namespace Diffusion.Toolkit.Pages
                     {
                         Complete();
 
-                        if (options is not null && _model.Images is { Count: > 0 })
+                        _loadedMode = _currentModeSettings.Key;
+
+                        if (options is { SelectImageId: > 0 } && TryRestoreSelection(options.SelectImageId, true))
+                        {
+                            // Back on the image that was asked for
+                        }
+                        else if (options is not null && _model.Images is { Count: > 0 })
                         {
                             var empty = _model.Images.FirstOrDefault(d => d.IsEmpty);
 
@@ -1644,7 +1678,16 @@ namespace Diffusion.Toolkit.Pages
                             // Pushed off the page by new arrivals, most likely. The selection has
                             // nothing to point at, but the preview is left showing - and playing -
                             // what the user was watching rather than going blank under them.
-                            SetSelectedImageEntry(null, IsInPreview(restoreImageId));
+                            var keepPreview = IsInPreview(restoreImageId);
+
+                            SetSelectedImageEntry(null, keepPreview);
+
+                            // The reload has already cleared the selection, so nothing changes
+                            // above that would blank the preview
+                            if (!keepPreview)
+                            {
+                                _model.CurrentImage = new ImageViewModel();
+                            }
                         }
 
                     });
@@ -1722,6 +1765,10 @@ namespace Diffusion.Toolkit.Pages
             return foldersEntries;
         }
 
+        private Sorting GetSorting() => IsRandomView
+            ? Sorting.Shuffled(_shuffleSeed)
+            : new Sorting(_model.SortBy, _model.SortDirection);
+
         private List<ImageEntry> GetSearchResults(long rId)
         {
 
@@ -1731,9 +1778,7 @@ namespace Diffusion.Toolkit.Pages
                 Offset = ServiceLocator.Settings.PageSize * (_model.Page - 1)
             };
 
-            Sorting = IsRandomView
-                ? Sorting.Shuffled(_shuffleSeed)
-                : new Sorting(_model.SortBy, _model.SortDirection);
+            Sorting = GetSorting();
 
             IEnumerable<ImageView> matches = Enumerable.Empty<ImageView>();
 
@@ -1996,12 +2041,20 @@ namespace Diffusion.Toolkit.Pages
 
                 ThumbnailListView.ReloadThumbnailsView();
 
-                ThumbnailListView.ClearSelection();
+                // The preview stays as it is: clearing the grid's selection clears the model's
+                // through the bindings, and blanking the preview here would restart a playing video
+                // even when the same image is about to be selected again. ReloadMatches settles both
+                // once the page is in.
+                _keepPreview = true;
 
-                if (_model.SelectedImageEntry != null)
+                try
                 {
-                    // load image, but don't count as viewed
-                    LoadPreviewImage(_model.SelectedImageEntry.Path, _model.SelectedImageEntry, false);
+                    ThumbnailListView.ClearSelection();
+                    _model.SelectedImageEntry = null;
+                }
+                finally
+                {
+                    _keepPreview = false;
                 }
             });
 
@@ -2045,6 +2098,13 @@ namespace Diffusion.Toolkit.Pages
 
         public void SetView(string mode, string? context = null)
         {
+            // Every way out of the Random view comes through here, as does coming back to it from
+            // Settings and the like, while its results are still loaded
+            if (_currentModeSettings != null && IsRandomView && _loadedMode == "random" && _model.Page > 0)
+            {
+                _randomPosition = (_model.Page, _model.SelectedImageEntry?.Id ?? _model.CurrentImage?.Id ?? 0);
+            }
+
             _currentModeSettings = GetModeSettings(mode);
             _model.IsFilterVisible = false;
 
