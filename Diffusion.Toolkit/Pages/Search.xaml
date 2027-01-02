@@ -77,8 +77,6 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="70"/>
-                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal">
                     <Label VerticalAlignment="Center" FontSize="22" FontWeight="DemiBold" Content="{Binding ModeName}"></Label>
@@ -144,15 +142,29 @@
                     </Border>
 
                 </StackPanel>
-                <Label Grid.Column="3" FontSize="12" VerticalContentAlignment="Center" Content="{lex:Loc Search.SortBy}"></Label>
-                <ComboBox Height="28" VerticalContentAlignment="Center" ItemsSource="{Binding SortOptions}" DisplayMemberPath="Name" SelectedValue="{Binding SortBy}" SelectedValuePath="Value"  Grid.Column="4" Margin="0,0,10,0">
-                </ComboBox>
-                <ComboBox Height="28" Width="60" VerticalContentAlignment="Center" ItemsSource="{Binding SortOrderOptions}" DisplayMemberPath="Name" SelectedValue="{Binding SortDirection}" SelectedValuePath="Value" Grid.Column="5" Margin="0,0,10,0">
-                </ComboBox>
+                <!-- The Random view has only the one order, so there is nothing to choose there -->
+                <StackPanel Grid.Column="3" Orientation="Horizontal"
+                            IsEnabled="{Binding MainModel.IsViewLocked, Converter={StaticResource InvertBoolConverter}}">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentMode}" Value="random">
+                                    <Setter Property="Visibility" Value="Collapsed"></Setter>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <Label FontSize="12" VerticalContentAlignment="Center" Content="{lex:Loc Search.SortBy}"></Label>
+                    <ComboBox Height="28" VerticalContentAlignment="Center" ItemsSource="{Binding SortOptions}" DisplayMemberPath="Name" SelectedValue="{Binding SortBy}" SelectedValuePath="Value" Margin="0,0,10,0">
+                    </ComboBox>
+                    <ComboBox Height="28" Width="60" VerticalContentAlignment="Center" ItemsSource="{Binding SortOrderOptions}" DisplayMemberPath="Name" SelectedValue="{Binding SortDirection}" SelectedValuePath="Value" Margin="0,0,10,0">
+                    </ComboBox>
+                </StackPanel>
 
                 <!-- Media type filters. These drive the same Filter.Types checkboxes as the Filter
                      window, so the two stay in step and neither excludes the other -->
-                <StackPanel Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0"
+                            IsEnabled="{Binding MainModel.IsViewLocked, Converter={StaticResource InvertBoolConverter}}">
                     <Button Width="28" Height="28" Style="{StaticResource BorderlessButton}"
                             ToolTip="{lex:Loc Filter.Metadata.Types.Image}"
                             Command="{Binding ToggleTypeFilterCommand}" CommandParameter="Image">
@@ -290,7 +302,11 @@
                                        MouseLeave="NavigationPane_OnMouseLeave">
 
                                 <Grid>
-                                <ScrollViewer Focusable="True" x:Name="NavigationScrollViewer" VerticalScrollBarVisibility="Auto">
+                                <!-- Every list in here re-runs the search when clicked, so the whole
+                                     pane is locked out while a review is running, and at
+                                     startup until the library has loaded -->
+                                <ScrollViewer Focusable="True" x:Name="NavigationScrollViewer" VerticalScrollBarVisibility="Auto"
+                                              IsEnabled="{Binding MainModel.IsViewLocked, Converter={StaticResource InvertBoolConverter}}">
                                 <StackPanel>
                                     <!--<controls:AccordionControl HeaderBackground="#80000000" Margin="0,0,0,5"
                                                                Visibility="{Binding DataContext.MainModel.Settings.NavigationSection.ShowDate, Converter={StaticResource boolToVisCol}, ElementName=NavigationThumbnailGrid}"

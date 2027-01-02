@@ -139,6 +139,7 @@ namespace Diffusion.Toolkit
                 InitTags();
                 InitAlbums();
                 InitQueries();
+                InitReview();
 
                 _model.Refresh = new RelayCommand<object>((o) => Refresh());
 
@@ -329,14 +330,11 @@ namespace Diffusion.Toolkit
 
         private void Refresh()
         {
-            if (Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.RightCtrl))
-            {
-                _search.SearchImages(null);
-            }
-            else
-            {
-                _search.ReloadMatches(null);
-            }
+            // The first search runs as soon as the library is in; one before that would read
+            // from collections that are still empty
+            if (_model.IsLoadingLibrary) return;
+
+            _search.Refresh();
 
             _ = ServiceLocator.FolderService.LoadFolders();
         }
@@ -825,11 +823,26 @@ namespace Diffusion.Toolkit
 
             _model.GotoUrl = new RelayCommand<string>((url) =>
             {
+                // Nothing to go to until the library is in. Covers the shortcut keys as well as
+                // the view bar, which is only greyed out.
+                if (_model.IsLoadingLibrary) return;
+
                 // Clicking the category you are already looking at pins the navigation pane open,
                 // which is the way out if auto-hide is making it hard to reach.
                 if (string.Equals(url, _currentNavigationUrl, StringComparison.OrdinalIgnoreCase))
                 {
                     _search?.SetNavigationAutoHide(false);
+                    return;
+                }
+
+                // A review locks which images are on screen, and switching library section runs a
+                // fresh search - that is exactly what would lose the user's place. Settings,
+                // Prompts and Models are left reachable; returning to the library puts the review
+                // back rather than searching again.
+                if (_model.IsReviewing && url != null && url.StartsWith("search", StringComparison.OrdinalIgnoreCase))
+                {
+                    ServiceLocator.ToastService.Toast(
+                        GetLocalizedText("Review.Locked.Message"), GetLocalizedText("Review.Caption"));
                     return;
                 }
 
@@ -854,6 +867,7 @@ namespace Diffusion.Toolkit
                     "search" when args.TargetUri.Fragment != null => args.TargetUri.Fragment.ToLower() switch
                     {
                         "favorites" => "Favorites",
+                        "random" => "Random",
                         "deleted" => "For Deletion",
                         "images" => "Diffusions",
                         "folders" => "Folders",
@@ -913,6 +927,10 @@ namespace Diffusion.Toolkit
                 // it up strands the app on a screen the user cannot get past.
                 _model.EndLibraryLoad();
                 _model.Status = string.Empty;
+
+                // Only now: an external controller sending a command before the library is up
+                // would be acting on an empty view
+                ServiceLocator.RemoteControlService.Initialize();
             }
 
             if (failures.Count > 0)

@@ -41,6 +41,37 @@ namespace Diffusion.Database
             };
         }
 
+        private Sorting(string expression)
+        {
+            SortBy = expression;
+            SortDirection = "ASC";
+        }
+
+        /// <summary>
+        /// A random order that is the same every time for the same seed.
+        /// </summary>
+        /// <remarks>
+        /// RANDOM() is evaluated afresh by every query, so pages overlap and any reload reshuffles.
+        /// This scatters the image ids instead, which keeps pages consistent with each other and
+        /// lets an image added later take a place without disturbing the order of the rest.
+        /// Cubing is what makes it look shuffled: a multiplier alone leaves the same step between
+        /// neighbours throughout. Every intermediate value stays below 2^62, so SQLite never falls
+        /// back to floating point.
+        /// </remarks>
+        public static Sorting Shuffled(int seed)
+        {
+            const int prime = int.MaxValue;
+
+            var random = new Random(seed);
+            var multiplier = random.Next(1, prime);
+            var offset = random.Next(prime);
+
+            var x = $"((main.Id * {multiplier} + {offset}) % {prime})";
+
+            // Cubing can land up to three ids on one value, so the id settles ties
+            return new Sorting($"({x} * {x} % {prime}) * {x} % {prime}, main.Id");
+        }
+
         public void Deconstruct(out string sortBy, out string sortDir)
         {
             sortBy = SortBy;
@@ -209,6 +240,27 @@ namespace Diffusion.Database
             return countSize[0];
         }
         
+        /// <summary>
+        /// Where an image comes in the results, counting from 1, or 0 if it is not among them.
+        /// </summary>
+        public int GetPosition(QueryOptions options, Sorting sorting, int imageId)
+        {
+            var db = OpenReadonlyConnection();
+
+            var q = QueryCombiner.ParseEx(options);
+
+            var whereClause = QueryCombiner.GetInitialWhereClause("main", options);
+
+            var join = $"INNER JOIN ({q.Query}) sub ON main.Id = sub.Id";
+
+            var where = whereClause.Length > 0 ? $"WHERE {whereClause}" : "";
+
+            var (sortField, sortDir) = sorting;
+
+            return db.ExecuteScalar<int>($"SELECT Position FROM (SELECT main.Id AS Id, ROW_NUMBER() OVER (ORDER BY {sortField} {sortDir}) AS Position FROM Image main {join} {where}) WHERE Id = ?",
+                q.Bindings.Concat(new object[] { imageId }).ToArray());
+        }
+
         public Image GetImage(int id)
         {
             var db = OpenReadonlyConnection();
